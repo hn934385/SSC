@@ -499,7 +499,7 @@ int main(int argc, char *argv[])
 
         // 2. 构建参数列表（与成功的 curl 命令完全一致）
         QStringList args;
-        args << "-s" << "http://qniupin.com/api/tencent/onlineim";
+        args << "-s" << "-L" << "http://qniupin.com/api/tencent/onlineim";
 
         // 3. 连接 finished 信号，处理结果
         QObject::connect(curlProcess, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
