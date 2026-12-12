@@ -254,6 +254,7 @@ public:
             SuccessDialog* successDialog = new SuccessDialog(message, this);
             successDialog->exec();
             delete successDialog;
+            this->accept();
         });
 
         QPushButton* closeBtn = new QPushButton("✕ 关闭");
@@ -455,7 +456,7 @@ int main(int argc, char *argv[])
             background: transparent;
         }
     )");
-    // ==============================================================================
+
 
     // ========== 文本输入框 ==========
     QLabel* inputLabel = new QLabel("输入:");
