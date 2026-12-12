@@ -28,18 +28,41 @@
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QNetworkReply>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QListView>
+#include <QScrollBar>
 
 // ========== 全局变量声明 ==========
 int *shuffledArray = nullptr;          // 随机数组
 Basic_index *basic_index = nullptr;    // 索引结构
 RecordArray* arr_records = nullptr;    // 记录数组
 
+// ========== 终极自定义下拉框类（专治文字变点和灰块） ==========
+class CustomComboBox : public QComboBox {
+public:
+    CustomComboBox(QWidget* parent = nullptr) : QComboBox(parent) {
+        // 强制使用 QListView
+        QListView* listView = new QListView(this);
+        setView(listView);
 
+        // 设置最大可见项，防止出现滚动条
+       // setMaxVisibleItems(12);
+
+        // 确保下拉列表不会出现滚动条
+       // listView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+       // listView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    }
+
+protected:
+    void showPopup() override {
+        QComboBox::showPopup();
+        // 在弹出的一瞬间，强行获取弹窗的顶层窗口，修改它的宽度！
+        if (view() && view()->window()) {
+            view()->window()->setFixedWidth(130); // 强行把弹窗宽度固定为 130px
+        }
+    }
+};
 
 // ========== 自定义复制成功提示框（美化版） ==========
 class SuccessDialog : public QDialog
@@ -344,7 +367,7 @@ void cleanupGlobalData() {
         shuffledArray = nullptr;
     }
     // 如果有对应的释放函数
-   //  if (basic_index) free_basic_index(basic_index);
+    //  if (basic_index) free_basic_index(basic_index);
     if (arr_records) destroy_record_array(arr_records);
 }
 
@@ -399,12 +422,40 @@ int main(int argc, char *argv[])
     QLabel* numLabel2 = new QLabel("数字2:");
     numLabel2->setStyleSheet("color: white;");
 
-    QComboBox* numCombo2 = new QComboBox();
+    // ================= 使用自定义的 CustomComboBox 彻底解决弹窗问题 =================
+    CustomComboBox* numCombo2 = new CustomComboBox();
     for (int i = 0; i <= 11; i++) {
-        numCombo2->addItem(QString::number(i), i);
+        numCombo2->addItem(QString::number(i) + " 以上", i);
     }
     numCombo2->setCurrentIndex(1);
-    numCombo2->setStyleSheet("background-color: #333; color: white; padding: 3px; min-width: 40px;");
+
+    // 设置主控件的样式
+    numCombo2->setStyleSheet("QComboBox { background-color: #333; color: white; padding: 3px; min-width: 40px; border: 1px solid #555; outline: 0px; }");
+
+    // 设置下拉列表的纯净样式（不包含任何高度限制，防止产生滚动条）
+    numCombo2->view()->setStyleSheet(R"(
+        QListView {
+            background-color: #2b2b2b;
+            color: white;
+            border: 1px solid #555;
+            outline: 0px;
+            padding: 0px;
+        }
+        QListView::item {
+            padding: 5px 10px;
+            border: none;
+        }
+        QListView::item:hover, QListView::item:selected {
+            background-color: #555;
+            color: white;
+        }
+        /* 彻底隐藏滚动条的所有部分 */
+        QScrollBar:vertical {
+            width: 10px;
+            background: transparent;
+        }
+    )");
+    // ==============================================================================
 
     // ========== 文本输入框 ==========
     QLabel* inputLabel = new QLabel("输入:");
@@ -444,9 +495,6 @@ int main(int argc, char *argv[])
 
 
     toolBar->addWidget(btnFetch);
-
-
-
 
     toolBar->addWidget(titleLabel);
     toolBar->addStretch();
@@ -575,7 +623,7 @@ int main(int argc, char *argv[])
                                              free(records_new) ;
 
                                          } else {
-                                            add_record(arr_records, records_new);
+                                             add_record(arr_records, records_new);
                                              qDebug() << "不同";
                                              window->statusBar()->showMessage(QString("数据更新成功，共 %1 条").arg(array.size()), 3000);
                                          }
@@ -599,7 +647,7 @@ int main(int argc, char *argv[])
                                          } else {
                                              std::cout << "klineData 或 shuffledArray 为空" << std::endl;
                                              if(ok)
-                                             window->statusBar()->showMessage("数据未初始化", 2000);
+                                                 window->statusBar()->showMessage("数据未初始化", 2000);
                                          }
                                          i++;
 
@@ -798,7 +846,7 @@ int main(int argc, char *argv[])
         //{ 5000, 7500, 8750, 9375, 9688,9844,9922,9961,9981,9991,9996 };
 
 
-       /* while (!(index>=7500 && index <=8749) || !(index_tow>=0 && index_tow <=4999)
+        /* while (!(index>=7500 && index <=8749) || !(index_tow>=0 && index_tow <=4999)
                ||!(index_three>=5000 && index_three <=9999)){
 
             updateShuffledArray(shuffledArray);
